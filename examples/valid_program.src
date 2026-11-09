@@ -1,0 +1,10 @@
+int f(int a) {
+    return a + 1;
+}
+int g(int b) {
+    return f(b) * 2;
+}
+int h(int c) {
+    return g(f(c));
+}
+int result = h(5);
