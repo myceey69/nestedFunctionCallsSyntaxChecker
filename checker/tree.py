@@ -25,14 +25,17 @@ def _label_children(n):
     return f"Var {n.name}", []
 
 
-def format_tree(node, prefix: str = "", is_last: bool = True, is_root: bool = True) -> str:
+def format_tree(node, prefix: str = "", is_last: bool = True, is_root: bool = True,
+                ascii_only: bool = False) -> str:
     label, children = _label_children(node)
     if is_root:
         out = [label]
         child_prefix = ""
     else:
-        out = [prefix + ("└── " if is_last else "├── ") + label]
-        child_prefix = prefix + ("    " if is_last else "│   ")
+        branch = ("`-- " if is_last else "|-- ") if ascii_only else ("└── " if is_last else "├── ")
+        vert = "|   " if ascii_only else "│   "
+        out = [prefix + branch + label]
+        child_prefix = prefix + ("    " if is_last else vert)
     for i, c in enumerate(children):
-        out.append(format_tree(c, child_prefix, i == len(children) - 1, False))
+        out.append(format_tree(c, child_prefix, i == len(children) - 1, False, ascii_only=ascii_only))
     return "\n".join(out)

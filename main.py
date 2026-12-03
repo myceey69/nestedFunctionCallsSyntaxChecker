@@ -19,11 +19,15 @@ def main(argv=None) -> int:
     ap.add_argument("--syntax-only", action="store_true", help="skip semantic validation")
     args = ap.parse_args(argv)
 
-    if args.file:
-        with open(args.file, encoding="utf-8") as fh:
-            source = fh.read()
-    else:
-        source = sys.stdin.read()
+    try:
+        if args.file:
+            with open(args.file, encoding="utf-8") as fh:
+                source = fh.read()
+        else:
+            source = sys.stdin.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"Error reading input: {exc}", file=sys.stderr)
+        return 1
 
     program, errors = check_source(source, syntax_only=args.syntax_only)
 
@@ -32,7 +36,13 @@ def main(argv=None) -> int:
         return 1
 
     if args.tree:
-        print(format_tree(program))
+        tree_text = format_tree(program)
+        encoding = sys.stdout.encoding or "utf-8"
+        try:
+            tree_text.encode(encoding)
+        except (UnicodeEncodeError, LookupError):
+            tree_text = format_tree(program, ascii_only=True)
+        print(tree_text)
         print()
     scope = "syntax only" if args.syntax_only else "syntax and semantics"
     print(f"Result: VALID ({scope})")

@@ -43,6 +43,12 @@ def tokenize(source: str) -> List[Token]:
                 j += 1
                 while j < n and source[j].isascii() and source[j].isdigit():
                     j += 1
+            if j < n and (source[j] == "." or (source[j].isascii() and (source[j].isalpha() or source[j] == "_"))):
+                while j < n and (source[j] == "." or (source[j].isascii() and (source[j].isalnum() or source[j] == "_"))):
+                    j += 1
+                bad = source[i:j]
+                raise CheckerError(LEXICAL, f"Malformed number literal '{bad}'",
+                                   line, start_col, found=repr(bad))
             tokens.append(Token(TT.NUM, source[i:j], line, start_col))
 
         # --- single-character symbols -------------------------------------

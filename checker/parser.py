@@ -76,8 +76,11 @@ class Parser:
     # ------------------------------------------------------------------
     def parse_program(self) -> ast.Program:
         items = []
-        while self.cur.type != TT.EOF:
-            items.append(self.parse_top_level())
+        try:
+            while self.cur.type != TT.EOF:
+                items.append(self.parse_top_level())
+        except RecursionError:
+            self.fail("Maximum nesting depth exceeded", [])
         return ast.Program(items)
 
     def parse_top_level(self):
@@ -162,6 +165,8 @@ class Parser:
                 self.fail("Nested function declarations are not supported", [])
             return self.parse_var_decl()
         if t.type == TT.VOID:
+            if self.peek(2).type == TT.LPAREN:
+                self.fail("Nested function declarations are not supported", [])
             self.fail("'void' cannot be used as a variable type", [TT.INT, TT.FLOAT])
         if t.type == TT.RETURN:
             return self.parse_return()

@@ -7,7 +7,7 @@ Pure standard library, no dependencies. Tested with Python 3.8+.
 ## Project layout
 
 ```
-nested_call_checker/
+nestedFunctionCallsSyntaxChecker/
 ├── main.py                  command-line interface
 ├── checker/
 │   ├── __init__.py          check_source(): runs lexer -> parser -> semantic stage
@@ -19,7 +19,7 @@ nested_call_checker/
 │   ├── semantic.py          argument count/type checks, return types (semantic stage)
 │   ├── errors.py            CheckerError + diagnostic formatting
 │   └── tree.py              optional AST / call-tree printer
-├── tests/test_checker.py    48 test cases (valid / lexical / syntax / semantic)
+├── tests/test_checker.py    59 table cases + 3 CLI/tree/depth tests (62 checks total)
 └── examples/                sample programs
 ```
 
@@ -100,6 +100,8 @@ must match the return type, and both operands of `+`/`*` must have the same type
 
 * Syntax errors stop at the first one (no error recovery); semantic errors are all reported.
 * No check that a non-void function returns on every path.
-* Numbers containing '.' are `float`, otherwise `int`; no exponents or negative literals (no unary minus in the PDF).
+* Numbers containing '.' are `float`, otherwise `int`; no exponents or negative literals (no unary minus in the PDF). Malformed literals such as `12.` or `12abc` are rejected as lexical errors.
 * No comments, strings, `if`/`while`, or nested function declarations.
+* Deeply nested calls are bounded by Python's recursion limit (~160 call levels under the default limit of 1000, since each nested call uses 6 parser frames); exceeding it reports a controlled `Maximum nesting depth exceeded` error rather than crashing.
+* On consoles that cannot encode Unicode box-drawing characters (such as Windows `cp1252`), `--tree` automatically falls back to ASCII connectors (`|--`, `` `-- ``).
 * Calls are checked syntactically and semantically only; nothing is ever executed.

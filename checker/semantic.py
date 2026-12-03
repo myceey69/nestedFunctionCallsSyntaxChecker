@@ -29,13 +29,16 @@ class SemanticChecker:
         self.errors.append(CheckerError(SEMANTIC, message, node.line, node.col))
 
     def check(self, program: ast.Program) -> List[CheckerError]:
-        for item in program.items:
-            if isinstance(item, ast.FunctionDecl):
-                self.check_function(item)
-            elif isinstance(item, ast.VarDecl):
-                self.check_var_decl(item)
-            else:
-                self.check_call(item.call, in_expr=False)
+        try:
+            for item in program.items:
+                if isinstance(item, ast.FunctionDecl):
+                    self.check_function(item)
+                elif isinstance(item, ast.VarDecl):
+                    self.check_var_decl(item)
+                else:
+                    self.check_call(item.call, in_expr=False)
+        except RecursionError:
+            self.errors.append(CheckerError(SEMANTIC, "Maximum nesting depth exceeded", 1, 1))
         return self.errors
 
     # ------------------------------------------------------------------
@@ -53,7 +56,8 @@ class SemanticChecker:
         for p in fn.params:
             if self.scope.declared_here(p.name):
                 self.error(p, f"Duplicate parameter name '{p.name}' in function '{fn.name}'")
-            self.scope.declare(p.name, p.type_name)
+            else:
+                self.scope.declare(p.name, p.type_name)
         for stmt in fn.body:
             self.check_stmt(stmt)
         self.scope = self.global_scope
@@ -84,7 +88,8 @@ class SemanticChecker:
         init_t = self.expr_type(decl.init)
         if self.scope.declared_here(decl.name):
             self.error(decl, f"Variable '{decl.name}' is already declared in this scope")
-        self.scope.declare(decl.name, decl.type_name)
+        else:
+            self.scope.declare(decl.name, decl.type_name)
         if init_t is not None and init_t != decl.type_name:
             self.error(decl, f"Type mismatch: cannot initialize '{decl.type_name}' "
                              f"variable '{decl.name}' with '{init_t}' value")
