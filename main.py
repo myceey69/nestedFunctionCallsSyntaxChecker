@@ -3,6 +3,7 @@
     python main.py program.src            check a file
     python main.py program.src --tree     also print the AST / call tree
     python main.py --syntax-only file     skip the semantic stage
+    python main.py --gui [file]           launch the Tkinter desktop GUI
     cat program.src | python main.py      read standard input
 """
 import argparse
@@ -17,7 +18,12 @@ def main(argv=None) -> int:
     ap.add_argument("file", nargs="?", help="source file (default: standard input)")
     ap.add_argument("--tree", action="store_true", help="print the AST when the program is valid")
     ap.add_argument("--syntax-only", action="store_true", help="skip semantic validation")
+    ap.add_argument("--gui", action="store_true", help="launch the graphical user interface")
     args = ap.parse_args(argv)
+
+    if args.gui:
+        from gui import launch_gui
+        return launch_gui(args.file)
 
     try:
         if args.file:
